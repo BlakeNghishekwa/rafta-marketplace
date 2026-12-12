@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Find it for me{% endblock %}
+{% block content %}
+<div class="md-split">
+  <div class="stack">
+    <h1>Find it for me</h1>
+    <p class="muted" style="font-size:17px">Show us what you are looking for. Shops in Namibia check their stock and reply with a price. No account needed.</p>
+    <div class="card">
+      <h3>What happens next</h3>
+      <ol class="steps" style="margin-top:10px">
+        <li><span class="num">1</span><span class="small">Shops that stock this category see your photo on their dashboard.</span></li>
+        <li><span class="num">2</span><span class="small">They reply with a price if they have it. Your offers appear on a private page we link you to.</span></li>
+        <li><span class="num">3</span><span class="small">Pick an offer, get your Rafta code, and show it at the shop to buy.</span></li>
+      </ol>
+      <p class="notice small" style="margin:14px 0 0">The shop's price is only valid when you show your Rafta code.</p>
+    </div>
+  </div>
+  <form class="card" method="post" enctype="multipart/form-data" style="margin-top:20px">
+    {% csrf_token %}
+    {% include "includes/fields.html" %}
+    <button class="btn btn-accent btn-block" type="submit">Send to shops</button>
+  </form>
+</div>
+{% endblock %}

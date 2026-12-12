@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Offers and stats{% endblock %}
+{% block content %}
+{% include "includes/shop_tabs.html" %}
+<div class="grid g3" style="margin-bottom:20px">
+  <div class="card"><div class="price" style="font-size:26px">{{ totals.sent }}</div><span class="small muted">Offers sent</span></div>
+  <div class="card"><div class="price" style="font-size:26px">{{ totals.accepted }}</div><span class="small muted">Accepted by buyers</span></div>
+  <div class="card"><div class="price" style="font-size:26px">{{ totals.redeemed }}</div><span class="small muted">Codes redeemed</span></div>
+</div>
+<div class="card table-wrap">
+  <table class="list">
+    <thead><tr><th>Request</th><th>Price</th><th>Valid until</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for o in offers %}
+      <tr>
+        <td>{{ o.request.what }}<br><span class="small muted">{{ o.created_at|date:"j M Y" }}</span></td>
+        <td>N$ {{ o.price|floatformat:"0g" }}</td>
+        <td>{{ o.valid_until|date:"j M Y" }}</td>
+        <td>{% if o.redeemed_at %}<span class="chip chip-green">Redeemed</span>{% elif o.code %}<span class="chip chip-accent">Accepted</span>{% elif o.expired %}<span class="chip chip-grey">Expired</span>{% else %}<span class="chip">Waiting</span>{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4" class="muted">No offers yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

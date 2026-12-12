@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Shop dashboard{% endblock %}
+{% block content %}
+{% include "includes/shop_tabs.html" %}
+
+<form class="card" method="post" action="{% url 'shops:redeem' %}" style="margin-bottom:14px">
+  {% csrf_token %}
+  <h3>Redeem a customer code</h3>
+  <div class="row" style="flex-wrap:nowrap">
+    <label for="id_code" class="sr-only">Rafta code</label>
+    {{ redeem_form.code }}
+    <button class="btn btn-green" type="submit">Check</button>
+  </div>
+</form>
+
+<div class="grid g3" style="margin-bottom:22px">
+  <div class="card"><div class="price" style="font-size:26px">{{ stats.new }}</div><span class="small muted">New requests</span></div>
+  <div class="card"><div class="price" style="font-size:26px">{{ stats.sent }}</div><span class="small muted">Offers sent this month</span></div>
+  <div class="card"><div class="price" style="font-size:26px">{{ stats.redeemed }}</div><span class="small muted">Codes redeemed this month</span></div>
+</div>
+
+<h2>New requests</h2>
+{% if requests %}
+<div class="grid md-g3" style="margin-top:10px">
+  {% for r in requests %}
+  <div class="card stack">
+    <div class="row" style="flex-wrap:nowrap;align-items:flex-start">
+      <a href="{{ r.photo.url }}" target="_blank" rel="noopener" style="flex:none"><img src="{{ r.photo.url }}" alt="Photo of {{ r.what }}" style="width:84px;height:84px;object-fit:cover;border-radius:10px"></a>
+      <div><strong>{{ r.what }}</strong><br><span class="small muted">{{ r.category }} · {{ r.town }}</span><br><span class="small muted">{{ r.created_at|timesince }} ago</span></div>
+    </div>
+    <div class="grid g2">
+      <form method="post" action="{% url 'shops:decline' r.pk %}">{% csrf_token %}<button class="btn btn-quiet btn-block btn-sm" type="submit">Not in stock</button></form>
+      <a class="btn btn-accent btn-block btn-sm" href="{% url 'shops:reply' r.pk %}">I have it</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="muted">No new requests right now. Make sure your shop profile lists every category you stock.</p>
+{% endif %}
+{% endblock %}

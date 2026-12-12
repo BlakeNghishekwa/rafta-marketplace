@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+{% include "includes/account_tabs.html" %}
+<form class="card" method="post" style="max-width:560px">
+  {% csrf_token %}
+  <h1 style="font-size:26px">Your details</h1>
+  <p class="small muted">Phone number: <strong>{{ user.username }}</strong>. Contact Rafta to change it.</p>
+  {% include "includes/fields.html" %}
+  <button class="btn btn-green btn-block" type="submit">Save</button>
+</form>
+<form method="post" action="{% url 'accounts:logout' %}" style="margin-top:16px">{% csrf_token %}<button class="btn btn-quiet" type="submit">Log out</button></form>
+{% endblock %}

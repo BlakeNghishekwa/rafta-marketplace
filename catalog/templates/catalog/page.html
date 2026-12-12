@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<article style="max-width:720px">
+  <h1>{{ title }}</h1>
+  {% if draft %}<p class="notice small">{{ draft }}</p>{% endif %}
+  {% for heading, paras in sections %}
+  <section style="margin-top:22px">
+    <h2 style="font-size:20px">{{ heading }}</h2>
+    {% for p in paras %}<p>{{ p }}</p>{% endfor %}
+  </section>
+  {% endfor %}
+</article>
+{% endblock %}

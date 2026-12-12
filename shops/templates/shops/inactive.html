@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Subscription{% endblock %}
+{% block content %}
+<div class="stack" style="max-width:560px">
+  <h1>{{ shop.name }}</h1>
+  {% if not shop.approved %}
+  <div class="card-green"><h3>Waiting for approval</h3><p class="small" style="margin:0">The Rafta team will contact you on {{ shop.phone|default:user.username }} to set up your subscription.</p></div>
+  {% else %}
+  <div class="notice">Your subscription ended on {{ shop.paid_until|date:"j M Y" }}. Pay your monthly subscription to keep receiving buyer requests. Use <strong>SHOP-{{ shop.pk }}</strong> as your reference.</div>
+  <div class="paybox">{{ rafta.bank_details }}</div>
+  {% endif %}
+  <a class="btn btn-outline" href="{% url 'shops:shop_setup' %}">Edit shop profile</a>
+</div>
+{% endblock %}

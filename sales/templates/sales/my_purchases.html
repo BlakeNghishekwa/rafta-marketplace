@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}My purchases{% endblock %}
+{% block content %}
+{% include "includes/account_tabs.html" %}
+<h1>My purchases</h1>
+{% if purchases %}
+<div class="stack">
+  {% for p in purchases %}
+  <div class="card">
+    <div class="row between"><strong>{{ p.item.name }}</strong><span class="chip {% if p.status == 'confirmed' or p.status == 'collected' or p.status == 'delivered' %}chip-green{% elif p.status == 'refund_due' or p.status == 'rejected' %}chip-accent{% else %}chip-grey{% endif %}">{{ p.get_status_display }}</span></div>
+    <p class="small muted" style="margin:4px 0 0">{{ p.item.code }} · {{ p.get_method_display }} · {{ p.get_fulfilment_display }} · {{ p.created_at|date:"j M Y" }}</p>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="muted">You haven't sent any payments yet. You don't need an account to buy, but if you are logged in your purchases show here.</p>
+{% endif %}
+{% endblock %}

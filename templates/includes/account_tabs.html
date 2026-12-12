@@ -1,0 +1,7 @@
+<nav class="tabs" aria-label="My account">
+  <a href="{% url 'sales:my_items' %}" class="{% if tab == 'items' %}on{% endif %}">My items</a>
+  <a href="{% url 'sales:wallet' %}" class="{% if tab == 'wallet' %}on{% endif %}">Wallet</a>
+  <a href="{% url 'sales:my_purchases' %}" class="{% if tab == 'purchases' %}on{% endif %}">Purchases</a>
+  <a href="{% url 'sales:sell' %}#collect">Request a collection</a>
+  <a href="{% url 'accounts:settings' %}" class="{% if tab == 'settings' %}on{% endif %}">Settings</a>
+</nav>

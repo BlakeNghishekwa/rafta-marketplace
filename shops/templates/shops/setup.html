@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Shop profile{% endblock %}
+{% block content %}
+{% if shop %}{% with tab="profile" %}{% include "includes/shop_tabs.html" %}{% endwith %}{% endif %}
+<form class="card" method="post" style="max-width:640px">
+  {% csrf_token %}
+  <h1 style="font-size:26px">{% if shop %}Shop profile{% else %}Register your shop{% endif %}</h1>
+  {% include "includes/fields.html" %}
+  <button class="btn btn-green btn-block" type="submit">Save</button>
+</form>
+{% endblock %}

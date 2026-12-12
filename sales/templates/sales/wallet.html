@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Rafta wallet{% endblock %}
+{% block content %}
+{% include "includes/account_tabs.html" %}
+<div class="md-split">
+  <div class="card-dark stack">
+    <span class="muted small">Rafta wallet balance</span>
+    <div class="price-lg" style="font-size:40px">N$ {{ balance|floatformat:"2g" }}</div>
+    <p class="muted small" style="margin:0">Paid out to you by the Rafta team. Direct withdrawals are coming soon.</p>
+    <button class="btn btn-block" type="button" disabled style="background:#33403A;color:#C9D2CD">Withdraw (coming soon)</button>
+    <a href="{% url 'accounts:settings' %}" style="color:var(--sand)" class="small">Update where we pay you</a>
+  </div>
+  <div style="margin-top:20px">
+    <h2>History</h2>
+    {% if entries %}
+    <div class="stack" style="margin-top:10px">
+      {% for e in entries %}
+      <div class="card row between" style="flex-wrap:nowrap">
+        <div><strong>{{ e.get_kind_display }}</strong><br><span class="small muted">{% if e.item %}{{ e.item.code }} · {% endif %}{{ e.created_at|date:"j M Y" }}{% if e.note %} · {{ e.note }}{% endif %}</span></div>
+        <strong style="white-space:nowrap">{% if e.amount > 0 %}+{% endif %} N$ {{ e.amount|floatformat:"2g" }}</strong>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted">Nothing yet. When one of your consignment items sells, your share appears here.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

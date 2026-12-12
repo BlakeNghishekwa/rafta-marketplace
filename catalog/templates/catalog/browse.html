@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{% if category %}{{ category.name }}{% elif q %}Search: {{ q }}{% else %}Browse{% endif %}{% endblock %}
+{% block content %}
+<h1>{% if category %}{{ category.name }}{% elif q %}Results for “{{ q }}”{% else %}All items{% endif %}</h1>
+
+<form method="get" class="card" style="margin:14px 0 20px">
+  <div class="search" style="margin:0 0 12px">
+    <label for="bq" class="sr-only">Search</label>
+    <input id="bq" name="q" type="search" value="{{ q }}" placeholder="Search items">
+    <button type="submit" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+  </div>
+  <div class="grid g2 md-g4">
+    <div><label for="f-cat" class="small">Category</label>
+      <select id="f-cat" name="category"><option value="">All</option>{% for c in categories %}<option value="{{ c.slug }}" {% if category == c %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+    <div><label for="f-grade" class="small">Condition</label>
+      <select id="f-grade" name="grade"><option value="">Any</option>{% for v, l in grades %}<option value="{{ v }}" {% if grade == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div><label for="f-min" class="small">Min N$</label><input id="f-min" name="min" type="number" min="0" value="{{ min }}"></div>
+    <div><label for="f-max" class="small">Max N$</label><input id="f-max" name="max" type="number" min="0" value="{{ max }}"></div>
+  </div>
+  <div class="row between" style="margin-top:12px">
+    <div style="min-width:200px"><label for="f-sort" class="sr-only">Sort</label>
+      <select id="f-sort" name="sort">{% for k, l in sorts %}<option value="{{ k }}" {% if sort == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <button class="btn btn-green btn-sm" type="submit">Apply filters</button>
+  </div>
+</form>
+
+{% if items %}
+<div class="grid g2 md-g4">{% for item in items %}{% include "includes/item_card.html" %}{% endfor %}</div>
+{% else %}
+<div class="card-green">
+  <h3>Nothing here right now</h3>
+  <p class="small">Send us a photo and shops in Namibia will tell you if they have it.</p>
+  <a class="btn btn-green btn-sm" href="{% url 'shops:find' %}">Try Find it for me</a>
+</div>
+{% endif %}
+{% endblock %}

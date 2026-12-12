@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Reply with an offer{% endblock %}
+{% block content %}
+{% include "includes/shop_tabs.html" %}
+<div class="md-split">
+  <div class="card">
+    <img src="{{ req.photo.url }}" alt="Photo of {{ req.what }}" style="width:100%;max-height:360px;object-fit:contain;border-radius:12px;background:var(--photo)">
+    <h2 style="margin-top:12px">{{ req.what }}</h2>
+    <p class="small muted" style="margin:0">{{ req.category }} · {{ req.town }} · {{ req.created_at|timesince }} ago</p>
+  </div>
+  <form class="card" method="post" style="margin-top:20px">
+    {% csrf_token %}
+    <h3>Reply with an offer</h3>
+    {% include "includes/fields.html" %}
+    <button class="btn btn-green btn-block" type="submit">Send offer</button>
+  </form>
+</div>
+{% endblock %}

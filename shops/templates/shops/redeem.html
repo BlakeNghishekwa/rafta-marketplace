@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Redeem a code{% endblock %}
+{% block content %}
+{% include "includes/shop_tabs.html" %}
+<div style="max-width:560px" class="stack">
+  <form class="card" method="post">
+    {% csrf_token %}
+    <h2>Redeem a customer code</h2>
+    {% include "includes/fields.html" %}
+    <button class="btn btn-green btn-block" type="submit">Check code</button>
+  </form>
+
+  {% if offer %}
+  <div class="card stack">
+    <h3>{{ offer.request.what }}</h3>
+    <p style="margin:0">Agreed price: <strong>N$ {{ offer.price|floatformat:"2g" }}</strong> ({{ offer.get_condition_display|lower }})</p>
+    {% if offer.redeemed_at %}
+      <p class="notice" style="margin:0">Already used on {{ offer.redeemed_at|date:"j M Y H:i" }}.</p>
+    {% elif offer.expired %}
+      <p class="notice" style="margin:0">Expired on {{ offer.valid_until|date:"j M Y" }}. You can charge your normal price.</p>
+    {% else %}
+      <p class="notice notice-green" style="margin:0">Valid until {{ offer.valid_until|date:"j M Y" }}.</p>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="code" value="{{ offer.code }}">
+        <input type="hidden" name="confirm" value="1">
+        <button class="btn btn-accent btn-block" type="submit">Confirm sale and use code</button>
+      </form>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

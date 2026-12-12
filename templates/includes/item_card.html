@@ -1,0 +1,11 @@
+<a class="product" href="{{ item.get_absolute_url }}">
+  <div class="ph">
+    {% with p=item.main_photo %}{% if p %}<img src="{{ p.image.url }}" alt="{{ item.name }}" loading="lazy">{% endif %}{% endwith %}
+    <span class="chip">{{ item.get_grade_display }}</span>
+  </div>
+  <div class="body">
+    <span class="name">{{ item.name }}</span>
+    <span class="price">{% if item.price %}N$ {{ item.price|floatformat:"0g" }}{% else %}Price on request{% endif %}</span>
+    <span class="small muted">Item {{ item.code }}</span>
+  </div>
+</a>

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<form class="card" method="post" style="max-width:460px;margin:0 auto">
+  {% csrf_token %}
+  <h1 style="font-size:26px">Log in</h1>
+  {% include "includes/fields.html" %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn btn-green btn-block" type="submit">Log in</button>
+  <p class="small muted" style="margin:14px 0 0">New to Rafta? <a href="{% url 'accounts:signup' %}">Create an account</a>. Forgot your password? Call or WhatsApp us on {{ rafta.phone }}.</p>
+</form>
+{% endblock %}

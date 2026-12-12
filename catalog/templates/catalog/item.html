@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block description %}{{ item.name }}, {{ item.get_grade_display|lower }}, checked by Rafta. Item {{ item.code }}.{% endblock %}
+{% block content %}
+<p><a href="{% url 'catalog:browse' %}?category={{ item.category.slug }}">← {{ item.category.name }}</a></p>
+
+<div class="md-split">
+  <div>
+    <div class="gallery-main">
+      {% with p=item.main_photo %}{% if p %}<img id="main-photo" src="{{ p.image.url }}" alt="{{ item.name }}">{% else %}<span>Photo coming soon</span>{% endif %}{% endwith %}
+    </div>
+    {% if item.photos.all|length > 1 %}
+    <div class="thumbs">
+      {% for ph in item.photos.all %}
+      <button type="button" style="padding:0;border:0;background:none;cursor:pointer" aria-label="Show photo {{ forloop.counter }}" onclick="document.getElementById('main-photo').src='{{ ph.image.url }}'"><img src="{{ ph.image.url }}" alt=""></button>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="stack" style="margin-top:20px">
+    <div class="row">
+      {% if item.is_available %}<span class="chip chip-green">Available</span>{% else %}<span class="chip chip-accent">Sold</span>{% endif %}
+      <span class="chip">{{ item.get_grade_display }}</span>
+    </div>
+    <h1 style="font-size:28px">{{ item.name }}</h1>
+    <div class="price-lg">{% if item.price %}N$ {{ item.price|floatformat:"0g" }}{% else %}Price on request{% endif %}</div>
+    <p class="small muted" style="margin:0">Item number <strong>{{ item.code }}</strong>{% if item.listed_at %} · Listed {{ item.listed_at|date:"j M Y" }}{% endif %}</p>
+
+    <div class="card">
+      <h3>Checked by Rafta</h3>
+      <ul class="small" style="margin:6px 0 0;padding-left:18px;color:var(--soft)">
+        <li>Inspected and tested by our team</li>
+        <li>Cleaned before photos were taken</li>
+        <li>Stored safely in our warehouse</li>
+      </ul>
+    </div>
+
+    {% if item.description %}<div><h3>Description</h3><p style="white-space:pre-line">{{ item.description }}</p></div>{% endif %}
+
+    {% if item.is_available %}
+    <div class="card">
+      <h3>How to buy</h3>
+      <ol class="steps" style="margin-top:10px">
+        <li><span class="num">1</span><div><strong>Pay</strong><span class="small muted">Cash at the warehouse, or a bank deposit or wallet payment. Use <strong>{{ item.code }}</strong> as your reference.</span></div></li>
+        <li><span class="num">2</span><div><strong>Show your proof</strong><span class="small muted">Bring it to the warehouse, or upload it below for delivery or a faster collection.</span></div></li>
+        <li><span class="num">3</span><div><strong>Take it home</strong><span class="small muted">We check the payment and hand it over, or dispatch it to you.</span></div></li>
+      </ol>
+      <div class="grid" style="margin-top:14px">
+        <div class="paybox"><strong>Bank deposit</strong>
+{{ rafta.bank_details }}
+Reference: {{ item.code }}</div>
+        <div class="paybox"><strong>Wallet</strong>
+{{ rafta.wallet_details }}
+Reference: {{ item.code }}</div>
+        <div class="paybox"><strong>Cash</strong>
+Pay at the warehouse: {{ rafta.warehouse_address }}
+Open: {{ rafta.opening_hours }}</div>
+      </div>
+    </div>
+
+    <div class="grid g2">
+      <div class="card"><h3>Collect</h3><p class="small muted" style="margin:0">Free from our warehouse within {{ rafta.collection_days }} days of paying.</p></div>
+      <div class="card"><h3>Delivery</h3><p class="small muted" style="margin:0">Fee by distance and vehicle size. We confirm it with you.</p></div>
+    </div>
+
+    <p class="notice">This item goes to the first paid buyer to collect. If it has already gone, you get a full refund. No returns on second hand items.</p>
+
+    <details class="card" id="pay" {% if open_pay %}open{% endif %}>
+      <summary style="cursor:pointer;font-weight:600;font-size:16px;min-height:28px">Already paid? Upload your proof</summary>
+      <form method="post" action="{% url 'sales:pay' item.pk %}" enctype="multipart/form-data" style="margin-top:14px">
+        {% csrf_token %}
+        {% include "includes/fields.html" %}
+        <button class="btn btn-accent btn-block" type="submit">Send proof of payment</button>
+      </form>
+    </details>
+
+    <div class="row">
+      {% if rafta.whatsapp %}
+      <a class="btn btn-outline" style="flex:1" href="https://wa.me/{{ rafta.whatsapp }}?text={{ 'Hi Rafta, is item '|urlencode }}{{ item.code|urlencode }}{{ ' still available?'|urlencode }}">Ask if available</a>
+      {% else %}
+      <a class="btn btn-outline" style="flex:1" href="tel:{{ rafta.phone }}">Call to ask</a>
+      {% endif %}
+      <a class="btn btn-accent" style="flex:1" href="#pay" onclick="document.getElementById('pay').open=true">Upload proof</a>
+    </div>
+    {% else %}
+    <div class="card-green">
+      <h3>This one has gone</h3>
+      <p class="small">Send us a photo of what you want and shops will reply with prices.</p>
+      <a class="btn btn-green btn-sm" href="{% url 'shops:find' %}">Try Find it for me</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if similar %}
+<section style="margin-top:32px">
+  <h2>More in {{ item.category.name }}</h2>
+  <div class="grid g2 md-g4" style="margin-top:10px">{% for item in similar %}{% include "includes/item_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Second hand goods, checked and priced{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Namibia's managed marketplace</p>
+  <h1>Good second hand goods, checked and priced for you.</h1>
+  <p class="muted" style="font-size:17px;max-width:620px">Every item is inspected, cleaned and stored in our warehouse. No chasing strangers on Facebook.</p>
+  <form class="search" role="search" action="{% url 'catalog:browse' %}">
+    <label for="q" class="sr-only">Search Rafta</label>
+    <input id="q" name="q" type="search" placeholder="Search fridges, phones, sofas…">
+    <button type="submit" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+</section>
+
+<section class="grid g2" style="margin:24px 0 28px">
+  <a class="big-action green" href="{% url 'shops:find' %}"><strong>Find it for me</strong><span>Upload a photo, shops reply with prices</span></a>
+  <a class="big-action accent" href="{% url 'sales:sell' %}"><strong>Sell with Rafta</strong><span>We buy it or sell it for you</span></a>
+</section>
+
+{% if categories %}
+<section style="margin-bottom:28px">
+  <div class="row between"><h2>Shop by category</h2><a href="{% url 'catalog:browse' %}" class="small"><strong>See all</strong></a></div>
+  <div class="grid g3 md-g6" style="margin-top:10px">
+    {% for c in categories %}<a class="cat-tile" href="{{ c.get_absolute_url }}">{{ c.name }}</a>{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section style="margin-bottom:28px">
+  <div class="row between"><h2>Just listed</h2><a href="{% url 'catalog:browse' %}" class="small"><strong>View all</strong></a></div>
+  {% if latest %}
+  <div class="grid g2 md-g4" style="margin-top:10px">{% for item in latest %}{% include "includes/item_card.html" %}{% endfor %}</div>
+  {% else %}
+  <p class="muted">New items are on their way. Check back soon.</p>
+  {% endif %}
+</section>
+
+<section class="md-split" style="margin-bottom:28px">
+  <div class="card">
+    <h2>How buying works</h2>
+    <ol class="steps" style="margin-top:12px">
+      <li><span class="num">1</span><div><strong>Find your item</strong><span class="muted small">Every listing is checked by our team and shows its condition and item number.</span></div></li>
+      <li><span class="num">2</span><div><strong>Pay your way</strong><span class="muted small">Cash at the warehouse, or a bank deposit or wallet payment using the item number as reference.</span></div></li>
+      <li><span class="num">3</span><div><strong>Collect or get it delivered</strong><span class="muted small">Bring your proof of payment, or we deliver. Fee depends on distance and vehicle size.</span></div></li>
+    </ol>
+    <p class="notice small" style="margin:16px 0 0">Items go to the first paid buyer to collect. If it has already gone, you get a full refund.</p>
+  </div>
+  <div class="stack">
+    <div class="card-dark">
+      <h2>Got something to sell?</h2>
+      <p class="muted">Bring it to our warehouse or we collect it from you. We inspect it, agree a price with you, then buy it outright or sell it on your behalf.</p>
+      <a class="btn btn-accent btn-block" href="{% url 'sales:sell' %}#collect">Request a collection</a>
+    </div>
+    <div class="card-green">
+      <h3>Own a shop in Namibia?</h3>
+      <p class="small">Get buyer requests with photos straight to your dashboard. Reply with a price and welcome them in store.</p>
+      <a href="{% url 'shops:for_shops' %}"><strong>See shop plans</strong></a>
+    </div>
+  </div>
+</section>
+{% endblock %}

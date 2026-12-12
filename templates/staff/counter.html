@@ -1,0 +1,91 @@
+{% extends "staff/base.html" %}
+{% block title %}Payments and counter{% endblock %}
+{% block staff %}
+<h1>Payments and counter</h1>
+<div class="md-split" style="margin-top:14px">
+
+  <div class="stack">
+    <section class="card">
+      <h2 style="font-size:19px">Proofs of payment to check ({{ pending|length }})</h2>
+      <p class="small muted">Only confirm once the money shows in the Rafta account.</p>
+      {% for p in pending %}
+      <div class="row" style="border-top:1px solid var(--line);padding-top:12px;margin-top:12px;align-items:flex-start">
+        <a href="{{ p.proof.url }}" target="_blank" rel="noopener" class="chip">View proof</a>
+        <div style="flex:1 1 200px">
+          <strong>{{ p.item.code }} {{ p.item.name }}</strong><br>
+          <span class="small muted">{{ p.buyer_name }} · {{ p.buyer_phone }} · {{ p.get_method_display }} · {{ p.get_fulfilment_display }}</span><br>
+          <span class="small">Listed at N$ {{ p.item.price|floatformat:"0g" }} · sent {{ p.created_at|timesince }} ago{% if p.item.status != 'listed' %} · <strong style="color:var(--accent-text)">item already gone</strong>{% endif %}</span>
+        </div>
+        <div class="row">
+          <form method="post" action="{% url 'staff:purchase_action' p.pk 'reject' %}">{% csrf_token %}<button class="btn btn-quiet btn-sm" type="submit">Not received</button></form>
+          <form method="post" action="{% url 'staff:purchase_action' p.pk 'confirm' %}">{% csrf_token %}<button class="btn btn-green btn-sm" type="submit">Money received</button></form>
+        </div>
+      </div>
+      {% empty %}<p class="muted" style="margin:0">Nothing to check.</p>{% endfor %}
+    </section>
+
+    <section class="card">
+      <h2 style="font-size:19px">Paid, waiting for collection or dispatch ({{ ready|length }})</h2>
+      {% for p in ready %}
+      <div class="row between" style="border-top:1px solid var(--line);padding-top:12px;margin-top:12px">
+        <div><strong>{{ p.item.code }} {{ p.item.name }}</strong><br><span class="small muted">{{ p.buyer_name }} · {{ p.buyer_phone }} · {{ p.get_fulfilment_display }}{% if p.delivery_address %} · {{ p.delivery_address }}{% endif %}</span></div>
+        <form method="post" action="{% url 'staff:purchase_action' p.pk 'complete' %}">{% csrf_token %}<button class="btn btn-accent btn-sm" type="submit">{% if p.fulfilment == 'delivery' %}Dispatch{% else %}Hand over{% endif %}</button></form>
+      </div>
+      {% empty %}<p class="muted" style="margin:0">Nothing waiting.</p>{% endfor %}
+    </section>
+
+    <section class="card" id="refunds">
+      <h2 style="font-size:19px">Refunds due ({{ refunds|length }})</h2>
+      {% for p in refunds %}
+      <div class="row between" style="border-top:1px solid var(--line);padding-top:12px;margin-top:12px">
+        <div><strong>{{ p.buyer_name }}</strong> · {{ p.buyer_phone }}<br><span class="small muted">Paid for {{ p.item.code }} {{ p.item.name }} by {{ p.get_method_display|lower }}</span></div>
+        <form method="post" action="{% url 'staff:purchase_action' p.pk 'refunded' %}">{% csrf_token %}<button class="btn btn-outline btn-sm" type="submit">Refund paid</button></form>
+      </div>
+      {% empty %}<p class="muted" style="margin:0">No refunds due.</p>{% endfor %}
+    </section>
+  </div>
+
+  <div class="stack" style="margin-top:20px">
+    <section class="card-dark stack">
+      <h2 style="font-size:19px">Hand over an item</h2>
+      <form method="get" class="row" style="flex-wrap:nowrap">
+        <label for="code" class="sr-only">Item number</label>
+        <input id="code" name="code" value="{{ code }}" placeholder="RF-0001" style="letter-spacing:1px">
+        <button class="btn btn-accent" type="submit">Find</button>
+      </form>
+      {% if item %}
+      <div style="background:#1F2D27;border-radius:10px;padding:12px">
+        <strong>{{ item.code }} {{ item.name }}</strong> · shelf {{ item.shelf|default:"–" }}<br>
+        <span class="muted small">{{ item.get_status_display }} · N$ {{ item.price|floatformat:"0g" }}</span>
+      </div>
+      {% for p in item_purchases %}
+      <div style="background:#1F2D27;border-radius:10px;padding:12px">
+        {{ p.buyer_name }} · {{ p.get_status_display }}<br>
+        {% if p.status == 'confirmed' %}
+        <form method="post" action="{% url 'staff:purchase_action' p.pk 'complete' %}" style="margin-top:8px">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-accent btn-block" type="submit">Hand over and remove listing</button></form>
+        {% else %}<span class="muted small">Confirm the payment first.</span>{% endif %}
+      </div>
+      {% empty %}
+        {% if item.status == 'listed' %}<span class="muted small">No payments for this item. For cash, use Walk in sale below.</span>{% endif %}
+      {% endfor %}
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2 style="font-size:19px">Walk in sale</h2>
+      <form method="post" action="{% url 'staff:walk_in' %}">
+        {% csrf_token %}
+        <div class="grid g2">
+          <div class="field"><label for="w-code">Item number</label><input id="w-code" name="code" required placeholder="RF-0001"></div>
+          <div class="field"><label for="w-paid">Paid by</label><select id="w-paid" name="paid_by"><option>cash</option><option>wallet</option><option>deposit</option></select></div>
+          <div class="field"><label for="w-amt">Amount (N$)</label><input id="w-amt" name="amount" type="number" step="0.01" placeholder="Listing price"></div>
+          <div class="field"><label for="w-name">Buyer name</label><input id="w-name" name="buyer_name" placeholder="Optional"></div>
+        </div>
+        <button class="btn btn-green btn-block" type="submit">Record sale and remove listing</button>
+      </form>
+    </section>
+
+    <p class="notice small">If two buyers paid for one item, the first to collect gets it. The other moves to Refunds due automatically.</p>
+  </div>
+</div>
+{% endblock %}

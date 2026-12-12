@@ -1,0 +1,51 @@
+{% extends "staff/base.html" %}
+{% block title %}Team overview{% endblock %}
+{% block staff %}
+<div class="row between" style="margin-bottom:16px">
+  <h1 style="margin:0">Today at the warehouse</h1>
+  <div class="row"><a class="btn btn-green" href="{% url 'admin:catalog_item_add' %}">Log new item</a><a class="btn btn-accent" href="{% url 'staff:counter' %}">Counter</a></div>
+</div>
+
+<div class="grid g2 md-g6" style="margin-bottom:22px">
+  <a class="card" style="text-decoration:none;color:inherit" href="{% url 'admin:catalog_item_changelist' %}?status__in=received,inspected"><div class="price" style="font-size:28px">{{ to_inspect }}</div><span class="small muted">Items to inspect or list</span></a>
+  <a class="card" style="text-decoration:none;color:inherit" href="{% url 'staff:counter' %}"><div class="price" style="font-size:28px">{{ to_confirm }}</div><span class="small muted">Payments to confirm</span></a>
+  <a class="card" style="text-decoration:none;color:inherit" href="{% url 'admin:sales_collectionrequest_changelist' %}"><div class="price" style="font-size:28px">{{ collections }}</div><span class="small muted">Collections to arrange</span></a>
+  <a class="card" style="text-decoration:none;color:inherit" href="{% url 'staff:counter' %}"><div class="price" style="font-size:28px">{{ deliveries }}</div><span class="small muted">Deliveries to dispatch</span></a>
+  <a class="card" style="text-decoration:none;color:inherit" href="{% url 'staff:counter' %}#refunds"><div class="price" style="font-size:28px">{{ refunds }}</div><span class="small muted">Refunds due</span></a>
+  <a class="card" style="text-decoration:none;color:inherit" href="{% url 'admin:shops_findrequest_changelist' %}?status__exact=pending"><div class="price" style="font-size:28px">{{ requests }}</div><span class="small muted">Requests to moderate</span></a>
+</div>
+
+{% if review %}
+<div class="card" style="margin-bottom:22px">
+  <h2>Price review ({{ review|length }})</h2>
+  <p class="small muted">Unsold for {{ rafta.price_review_days }} days or more. Call the seller to agree a lower price, then edit the item and set "price reviewed at" to today.</p>
+  <div class="table-wrap"><table class="list"><thead><tr><th>Item</th><th>Seller</th><th>Price</th><th>Days</th><th></th></tr></thead><tbody>
+  {% for i in review %}<tr><td><strong>{{ i.code }}</strong> {{ i.name }}</td><td>{{ i.seller_name }} {{ i.seller_phone }}</td><td>N$ {{ i.price|floatformat:"0g" }}</td><td>{{ i.days_listed }}</td><td><a href="{% url 'admin:catalog_item_change' i.pk %}">Edit</a></td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="row between"><h2 style="margin:0">Inventory</h2><a href="{% url 'admin:catalog_item_changelist' %}" class="small"><strong>Full inventory</strong></a></div>
+  <div class="table-wrap" style="margin-top:10px">
+    <table class="list">
+      <thead><tr><th>Item no</th><th>Item</th><th>Deal</th><th>Shelf</th><th>Price</th><th>Days listed</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for i in inventory %}
+        <tr>
+          <td><a href="{% url 'admin:catalog_item_change' i.pk %}"><strong>{{ i.code }}</strong></a></td>
+          <td>{{ i.name }}<br><span class="small muted">{{ i.category }}</span></td>
+          <td>{{ i.get_deal_display }}</td>
+          <td>{{ i.shelf|default:"–" }}</td>
+          <td>{% if i.price %}N$ {{ i.price|floatformat:"0g" }}{% else %}–{% endif %}</td>
+          <td>{{ i.days_listed|default_if_none:"–" }}</td>
+          <td><span class="chip {% if i.status == 'listed' %}chip-green{% else %}chip-grey{% endif %}">{{ i.get_status_display }}</span>{% if i.needs_price_review %} <span class="chip chip-accent">Price review</span>{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="muted">No stock yet. Log your first item.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

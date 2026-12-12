@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="tabs" aria-label="Team menu" style="margin-bottom:20px">
+  <a href="{% url 'staff:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}on{% endif %}">Overview</a>
+  <a href="{% url 'staff:counter' %}" class="{% if request.resolver_match.url_name == 'counter' %}on{% endif %}">Payments and counter</a>
+  <a href="{% url 'admin:catalog_item_add' %}">Log new item</a>
+  <a href="{% url 'admin:catalog_item_changelist' %}">Inventory</a>
+  <a href="{% url 'admin:sales_collectionrequest_changelist' %}">Collections</a>
+  <a href="{% url 'admin:sales_purchase_changelist' %}?fulfilment__exact=delivery">Deliveries</a>
+  <a href="{% url 'admin:sales_walletentry_changelist' %}">Seller payouts</a>
+  <a href="{% url 'admin:shops_shop_changelist' %}">Shops</a>
+  <a href="{% url 'admin:shops_findrequest_changelist' %}?status__exact=pending">Request moderation</a>
+  <a href="{% url 'admin:catalog_raftasettings_change' 1 %}">Settings</a>
+</nav>
+{% block staff %}{% endblock %}
+{% endblock %}

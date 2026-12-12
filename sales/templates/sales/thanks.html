@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Proof received{% endblock %}
+{% block content %}
+<div class="stack" style="max-width:560px">
+  <h1>Thanks, {{ p.buyer_name }}. We have your proof.</h1>
+  <p>Our team will check that the money has arrived for <strong>{{ p.item.code }} {{ p.item.name }}</strong> and contact you on {{ p.buyer_phone }}.</p>
+  {% if p.fulfilment == "pickup" %}
+  <div class="card">
+    <h3>Collecting</h3>
+    <p class="small" style="margin:0">Come to {{ rafta.warehouse_address }} ({{ rafta.opening_hours }}) with this proof within {{ rafta.collection_days }} days. Quote item number <strong>{{ p.item.code }}</strong>.</p>
+  </div>
+  {% else %}
+  <div class="card">
+    <h3>Delivery</h3>
+    <p class="small" style="margin:0">We will call you to confirm the delivery fee for {{ p.delivery_address }} before we dispatch.</p>
+  </div>
+  {% endif %}
+  <p class="notice">The item goes to the first confirmed buyer to collect. If someone else got there first, you get a full refund.</p>
+  <a class="btn btn-green" href="{% url 'catalog:browse' %}">Keep browsing</a>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Rafta{% endblock %} · Rafta</title>
+<meta name="description" content="{% block description %}Namibia's managed marketplace for good second hand goods, checked and priced by Rafta.{% endblock %}">
+<meta name="theme-color" content="#1F4D3A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/rafta.css' %}">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="{% url 'catalog:home' %}">
+      <span class="logo-mark" aria-hidden="true">R</span><span class="logo-word">Rafta</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="{% url 'catalog:browse' %}">Browse</a>
+      <a href="{% url 'shops:find' %}">Find it for me</a>
+      <a href="{% url 'sales:sell' %}">Sell with Rafta</a>
+      <a href="{% url 'shops:for_shops' %}">For shops</a>
+      {% if user.is_authenticated %}<a href="{% url 'accounts:home' %}">My account</a>{% else %}<a href="{% url 'accounts:login' %}">Log in</a>{% endif %}
+    </nav>
+    <div class="header-actions">
+      {% if rafta.whatsapp %}
+      <a class="icon-btn" href="https://wa.me/{{ rafta.whatsapp }}" aria-label="Contact Rafta on WhatsApp">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>
+      </a>
+      {% endif %}
+      <button class="icon-btn menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu" onclick="var m=document.getElementById('mobile-menu');var o=m.classList.toggle('open');this.setAttribute('aria-expanded',o)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav id="mobile-menu" class="mobile-menu" aria-label="Menu">
+    <a href="{% url 'catalog:browse' %}">Browse items</a>
+    <a href="{% url 'shops:find' %}">Find it for me</a>
+    <a href="{% url 'sales:sell' %}">Sell with Rafta</a>
+    <a href="{% url 'shops:for_shops' %}">For shops</a>
+    <a href="{% url 'catalog:page' 'how-it-works' %}">How it works</a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'accounts:home' %}">My account</a>
+    {% else %}
+      <a href="{% url 'accounts:login' %}">Log in</a>
+      <a href="{% url 'accounts:signup' %}">Sign up</a>
+    {% endif %}
+  </nav>
+</header>
+
+<main class="wrap">
+  {% if messages %}
+  <ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="brand">Rafta</div>
+    <p style="margin-top:10px">Warehouse: {{ rafta.warehouse_address }}<br>Open: {{ rafta.opening_hours }}<br>Call or WhatsApp: {{ rafta.phone }}</p>
+    <div class="footer-links">
+      <a href="{% url 'catalog:page' 'how-it-works' %}">How it works</a>
+      <a href="{% url 'catalog:page' 'help' %}">Help</a>
+      <a href="{% url 'catalog:page' 'contact' %}">Contact</a>
+      <a href="{% url 'catalog:page' 'terms' %}">Terms</a>
+      <a href="{% url 'catalog:page' 'privacy' %}">Privacy</a>
+      <a href="{% url 'catalog:page' 'refunds' %}">Refunds</a>
+      <a href="{% url 'catalog:page' 'delivery' %}">Delivery</a>
+      <a href="{% url 'catalog:page' 'consignment' %}">Consignment terms</a>
+      <a href="{% url 'catalog:page' 'shop-terms' %}">Shop terms</a>
+      <a href="{% url 'catalog:page' 'prohibited' %}">Prohibited items</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

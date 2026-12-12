@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Sell with Rafta{% endblock %}
+{% block content %}
+<div class="md-split">
+  <div class="stack">
+    <h1>Sell with Rafta</h1>
+    <p class="muted" style="font-size:17px">We do the selling for you. No strangers at your door, no endless messages.</p>
+    <div class="card">
+      <h3>Two ways to sell</h3>
+      <ol class="steps" style="margin-top:10px">
+        <li><span class="num">1</span><div><strong>Sell it to Rafta</strong><span class="small muted">We pay you on the spot when we have cash available.</span></div></li>
+        <li><span class="num">2</span><div><strong>Rafta sells it for you</strong><span class="small muted">We list it and you get paid once it sells. Track it in your account.</span></div></li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>How it works</h3>
+      <ol class="steps" style="margin-top:10px">
+        <li><span class="num">1</span><div><strong>Bring it in, or we collect</strong><span class="small muted">Walk in to {{ rafta.warehouse_address }}, or request a collection below.</span></div></li>
+        <li><span class="num">2</span><div><strong>We inspect and agree a price</strong><span class="small muted">We check the condition and the market, then agree the price with you in person.</span></div></li>
+        <li><span class="num">3</span><div><strong>We clean, photograph and list it</strong><span class="small muted">If it hasn't sold after 2 months, we call you to agree a lower price.</span></div></li>
+      </ol>
+    </div>
+    <div class="card-green small">Collection fee: pay upfront, or we deduct it from the sale. Walk ins pay no collection fee.</div>
+  </div>
+
+  <div class="card" id="collect" style="margin-top:20px">
+    <h2>Request a collection</h2>
+    <p class="small muted">Send us photos and we will call you to arrange a pickup.</p>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% include "includes/fields.html" %}
+      <p class="small muted">Final price is agreed with you in person after we inspect and clean the item.</p>
+      <button class="btn btn-accent btn-block" type="submit">Send request</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

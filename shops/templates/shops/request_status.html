@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Your request{% endblock %}
+{% block content %}
+<div class="card row" style="flex-wrap:nowrap;margin-bottom:18px">
+  <img src="{{ req.photo.url }}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px;flex:none">
+  <div><span class="small muted" style="text-transform:uppercase;letter-spacing:.6px;font-weight:600">Your request</span><br><strong>{{ req.what }}</strong><br><span class="small muted">{{ req.category }} · {{ req.town }}</span></div>
+</div>
+
+{% if accepted %}
+<div class="md-split">
+  <div class="card-dark stack" style="text-align:center;display:flex;flex-direction:column;align-items:center">
+    <span class="muted">Show this at {{ accepted.shop.name }}</span>
+    <div class="qr" role="img" aria-label="QR code for {{ accepted.code }}">{{ qr }}</div>
+    <div class="code-big">{{ accepted.code }}</div>
+    <span class="muted small">Valid until {{ accepted.valid_until|date:"j M Y" }} · one use only{% if accepted.redeemed_at %} · <strong style="color:var(--sand)">Used</strong>{% endif %}</span>
+  </div>
+  <div class="stack" style="margin-top:20px">
+    <div class="card">
+      <h3>{{ accepted.shop.name }}</h3>
+      <p class="small" style="margin:0">{{ accepted.shop.address|default:accepted.shop.town }}{% if accepted.shop.opening_hours %}<br>{{ accepted.shop.opening_hours }}{% endif %}{% if accepted.shop.phone %}<br>{{ accepted.shop.phone }}{% endif %}</p>
+      <p style="margin:10px 0 0">Agreed price: <strong>N$ {{ accepted.price|floatformat:"2g" }}</strong> ({{ accepted.get_condition_display|lower }})</p>
+      <p class="small muted" style="margin:6px 0 0">You pay the shop directly when you collect.</p>
+    </div>
+    <p class="notice">The price is only honoured with this code. Save this page or take a screenshot.</p>
+  </div>
+</div>
+{% elif req.status == "pending" %}
+<div class="card-green"><h3>Request received</h3><p class="small" style="margin:0">We are checking your request before sending it to shops. Bookmark this page: offers will appear here.</p></div>
+{% elif req.status == "removed" %}
+<div class="notice">This request was removed by Rafta. Contact us if you think this is a mistake.</div>
+{% else %}
+<h1 style="font-size:24px">Shops that have it</h1>
+{% if offers %}
+<p class="muted small">Choose one offer. You get a Rafta code to show at the shop.</p>
+<div class="grid md-g3">
+  {% for o in offers %}
+  <div class="card stack">
+    <div class="row between" style="align-items:flex-start"><div><strong>{{ o.shop.name }}</strong><br><span class="small muted">{{ o.shop.town }}</span></div><span class="price" style="font-size:20px">N$ {{ o.price|floatformat:"0g" }}</span></div>
+    <div class="row"><span class="chip chip-green">{{ o.get_condition_display }}</span><span class="chip chip-grey">Valid until {{ o.valid_until|date:"j M" }}</span></div>
+    {% if o.note %}<p class="small" style="margin:0">{{ o.note }}</p>{% endif %}
+    <form method="post" action="{% url 'shops:accept_offer' req.token o.pk %}">{% csrf_token %}<button class="btn btn-accent btn-block" type="submit">Accept this offer</button></form>
+  </div>
+  {% endfor %}
+</div>
+<p class="small muted" style="margin-top:14px">More shops may still reply. Check this page again later.</p>
+{% else %}
+<div class="card-green"><h3>Sent to shops</h3><p class="small" style="margin:0">No offers yet. Shops usually reply within a day. Bookmark this page and check back.</p></div>
+{% endif %}
+{% endif %}
+{% endblock %}
